@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=1000">
+		<title>未年ハッピーホリデー2027</title>
+		<!-- SEO / OGP -->
+		<meta name="description" content="未年グリーティングカード：CSSアニメーション">
+		<meta property="og:title" content="ハッピーホリデー2027!">
+		<meta property="og:type" content="website">
+		<meta property="og:url" content="https://nakashimmer.github.io/greeting/2027/index.html">
+		<meta property="og:description" content="未年グリーティングカード：CSSアニメーションで制作">
+		<meta property="og:image" content="https://nakashimmer.github.io/greeting/2027/hitsuji.png">
+		<!-- アイコン -->
+		<link rel="icon" href="https://nakashimmer.github.io/greeting/2027/favicon.ico">
+		<link rel="apple-touch-icon" href="https://nakashimmer.github.io/greeting/2027/hitsuji.png">
+		<!-- フォント -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link rel="stylesheet"
+			href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&family=Zen+Old+Mincho&display=swap">
+		<style>
+			/*
+	 * もくじ
+	 *   1. 共通設定（色・リセット）
+	 *   2. 背景と文字
+	 *   3. 羊
+	 *        全体 / もこもこ毛 / 頭 / 顔 / 胴体 / 足 / しっぽ
+	 *   4. プロフィール画像
+	 *   5. アニメーション
+	 *
+	 * 動きの流れ（ページ表示からの秒数）
+	 *    1〜11秒  羊が画面を往復し、中央で大きくなる（足もパタパタ）
+	 *   11〜12秒  メッセージが現れ、まばたきする
+	 *   12秒〜    しっぽを振り、画像の枠が点滅する
+	 */
+			/* ==================================================
+	   1. 共通設定
+	   ================================================== */
+			:root {
+				/* 背景と文字 */
+				--sky: skyblue;
+				--snow: white;
+				--grass: green;
+				--title: red;
+				/* 羊 */
+				--wool: #fffdf8;
+				--line: #c49a82;
+				/* 輪郭線 */
+				--face: #ffe4d0;
+				--ear-inner: #ffb3bd;
+				--eye: #3b2418;
+				--cheek: #ff8fa3;
+				--nose: #e8798c;
+				--mouth: #8a5340;
+				--leg: #b08873;
+				--hoof: #6b4636;
+				--leg-line: #86604d;
+			}
+
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+
+			body {
+				overflow: hidden;
+			}
+
+			a {
+				text-decoration: none;
+			}
+
+			/* ==================================================
+	   2. 背景と文字
+	   ================================================== */
+			#stage {
+				position: relative;
+				width: 100vw;
+				height: 100vh;
+				overflow: hidden;
+				background: linear-gradient(var(--sky) 45%, var(--snow) 50%, var(--grass) 55%);
+			}
+
+			/* 「謹賀新年」 */
+			.title {
+				color: var(--title);
+				font-family: "Zen Old Mincho", serif;
+				font-size: 20vw;
+				font-weight: 900;
+				line-height: 90vh;
+				text-align: center;
+			}
+
+			/* メッセージ共通 */
+			.msg {
+				position: absolute;
+				inset: 0;
+				z-index: 2;
+				width: calc(100% - 80px);
+				height: 100px;
+				margin: auto;
+				font-family: 'Hachi Maru Pop', cursive;
+				font-weight: bold;
+				line-height: 1.2;
+				text-align: center;
+				text-shadow:
+					2px 2px 2px #fff,
+					-2px -2px 2px #fff,
+					2px -2px 2px #fff,
+					-2px 2px 2px #fff;
+				animation: msgStory 1s linear 11s both;
+			}
+
+			/* 上のメッセージ */
+			.m1 {
+				font-size: 7vw;
+				transform: translateY(-20vh);
+			}
+
+			/* 下のメッセージ */
+			.m2 {
+				font-size: 8vw;
+				transform: translateY(20vh);
+			}
+
+			/* ==================================================
+	   3. 羊
+	   ================================================== */
+			/* ---------- 全体 ---------- */
+			#wrap {
+				position: absolute;
+				inset: 0;
+				width: 500px;
+				height: 500px;
+				margin: auto;
+				-webkit-box-reflect: below 10px linear-gradient(transparent, white);
+				/* 映り込み */
+				animation: wrapStory 10s ease-in-out 1s both;
+				will-change: transform;
+			}
+
+			/* ---------- もこもこ毛（頭・前髪・胴体・しっぽで共通） ---------- */
+			/* 影を上下左右に重ねて、丸の集まりの外側だけに輪郭線を付ける */
+			.wool {
+				position: absolute;
+				inset: 0;
+				filter:
+					drop-shadow(3px 0 0 var(--line)) drop-shadow(-3px 0 0 var(--line)) drop-shadow(0 3px 0 var(--line)) drop-shadow(0 -3px 0 var(--line));
+			}
+
+			/* 丸ひとつ分。位置(--x, --y)と直径(--d)はHTML側で指定 */
+			.wool span {
+				position: absolute;
+				left: var(--x);
+				top: var(--y);
+				width: var(--d);
+				height: var(--d);
+				border-radius: 50%;
+				background: var(--wool);
+			}
+
+			/* ---------- 頭 ---------- */
+			#head {
+				position: relative;
+				width: 300px;
+				height: 300px;
+				margin: 51px 0 0 50px;
+				transform: rotate(10deg);
+			}
+
+			/* 顔の土台 */
+			#head .face {
+				position: absolute;
+				left: 35px;
+				top: 62px;
+				width: 230px;
+				height: 208px;
+				overflow: hidden;
+				border-radius: 48% 48% 50% 50% / 46% 46% 54% 54%;
+				background: var(--face);
+				box-shadow: 0 0 0 3px var(--line);
+			}
+
+			/* 耳 */
+			.ear {
+				position: absolute;
+				top: 135px;
+				width: 90px;
+				height: 48px;
+				border: 3px solid var(--line);
+				border-radius: 50%;
+				background: radial-gradient(ellipse at 50% 55%, var(--ear-inner) 40%, var(--face) 44%);
+			}
+
+			.ear.l {
+				left: -30px;
+				transform: rotate(-25deg);
+			}
+
+			.ear.r {
+				right: -30px;
+				transform: rotate(25deg);
+			}
+
+			/* 角（うずまき模様はSVG画像） */
+			.horn {
+				position: absolute;
+				top: 38px;
+				width: 105px;
+				height: 105px;
+				background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M80 36C68 8 20 10 16 48C12 84 62 92 66 62C69 42 42 36 39 55' stroke='%23b5814f' stroke-width='24'/%3E%3Cpath d='M80 36C68 8 20 10 16 48C12 84 62 92 66 62C69 42 42 36 39 55' stroke='%23f2c983' stroke-width='18'/%3E%3Cpath d='M55 9L53 24M29 19L39 32M9 46L25 49M19 77L31 66M49 87L49 72' stroke='%23b5814f' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+			}
+
+			.horn.l {
+				left: -5px;
+			}
+
+			.horn.r {
+				right: -5px;
+				transform: scaleX(-1);
+			}
+
+			/* 左の角を反転 */
+			/* ---------- 顔のパーツ ---------- */
+			/* 目 */
+			.eye {
+				position: absolute;
+				top: 68px;
+				width: 48px;
+				height: 56px;
+				border-radius: 50%;
+				background:
+					radial-gradient(circle at 35% 30%, white 0 10px, transparent 11px),
+					/* 大きい光 */
+					radial-gradient(circle at 68% 72%, white 0 5px, transparent 6px),
+					/* 小さい光 */
+					var(--eye);
+				animation: eyeStory 0.2s linear 11s 4 alternate both;
+				will-change: transform;
+			}
+
+			.eye.l {
+				left: 41px;
+			}
+
+			.eye.r {
+				right: 41px;
+			}
+
+			/* ほっぺ */
+			.cheek {
+				position: absolute;
+				top: 126px;
+				width: 46px;
+				height: 28px;
+				border-radius: 50%;
+				background: radial-gradient(closest-side, var(--cheek) 45%, transparent);
+			}
+
+			.cheek.l {
+				left: 14px;
+			}
+
+			.cheek.r {
+				right: 14px;
+			}
+
+			/* 鼻 */
+			.nose {
+				position: absolute;
+				left: 101px;
+				top: 128px;
+				width: 28px;
+				height: 18px;
+				border-radius: 40% 40% 60% 60%;
+				background: var(--nose);
+			}
+
+			/* 口（下向きの弧を2つ並べる） */
+			.mouth {
+				position: absolute;
+				top: 144px;
+				width: 27px;
+				height: 20px;
+				border: solid var(--mouth);
+				border-width: 0 0 4px;
+				border-radius: 50%;
+			}
+
+			.mouth.l {
+				left: 90px;
+			}
+
+			.mouth.r {
+				left: 113px;
+			}
+
+			/* ---------- 胴体 ---------- */
+			#body {
+				position: absolute;
+				left: 120px;
+				top: 320px;
+				z-index: -1;
+				width: 310px;
+				height: 130px;
+			}
+
+			/* ---------- 足 ---------- */
+			.leg {
+				position: absolute;
+				top: 410px;
+				z-index: -2;
+				/* 胴体(-1)より後ろに置き、付け根を隠す */
+				width: 44px;
+				height: 92px;
+				border: 3px solid var(--leg-line);
+				border-radius: 22px;
+				background: linear-gradient(var(--leg) 70%, var(--hoof) 70%);
+				transform-origin: top;
+				animation: 0.25s linear 40 alternate both;
+				will-change: transform;
+			}
+
+			/* 横位置 */
+			.f1 {
+				left: 140px;
+			}
+
+			.f2 {
+				left: 200px;
+			}
+
+			.b1 {
+				left: 300px;
+			}
+
+			.b2 {
+				left: 355px;
+			}
+
+			/* 前足と後ろ足は、0.2秒ずらして動かす */
+			.f1,
+			.f2 {
+				animation-name: legFrontStory;
+				animation-delay: 1s;
+			}
+
+			.b1,
+			.b2 {
+				animation-name: legBackStory;
+				animation-delay: 1.2s;
+			}
+
+			/* ---------- しっぽ ---------- */
+			#tail {
+				position: absolute;
+				left: 418px;
+				top: 335px;
+				z-index: -2;
+				width: 80px;
+				height: 60px;
+				rotate: -10deg;
+				transform-origin: left;
+				animation: tailStory 0.2s linear 12s 4 alternate both;
+				will-change: transform;
+			}
+
+			/* ==================================================
+	   4. プロフィール画像
+	   ================================================== */
+			#nakashima {
+				width: 80px;
+				height: 80px;
+				border: 3px solid white;
+				border-radius: 50%;
+				animation: nakaStory 1s ease-in-out 12s infinite alternate both;
+			}
+
+			/* ==================================================
+	   5. アニメーション
+	   ================================================== */
+			/* 羊の移動 */
+			@keyframes wrapStory {
+
+				/* 右から左へ走る */
+				0% {
+					transform: translateX(calc(50vw + 300px)) scale(0.5);
+				}
+
+				30% {
+					transform: translateX(calc(-50vw - 300px)) scale(0.5);
+				}
+
+				/* 向きを変えて、左から右へ */
+				31% {
+					transform: translateX(calc(-50vw - 300px)) scale(-0.8, 0.8);
+				}
+
+				60% {
+					transform: translateX(calc(50vw + 300px)) scale(-0.8, 0.8);
+				}
+
+				/* 右から登場して、中央で大きくなる */
+				61% {
+					transform: translateX(calc(50vw + 300px)) scale(1);
+				}
+
+				85% {
+					transform: translateX(calc(50vw - 70px)) scale(1);
+				}
+
+				100% {
+					transform: translateX(0) scale(1.5);
+				}
+			}
+
+			/* 前足 */
+			@keyframes legFrontStory {
+				from {
+					transform: rotate(10deg);
+				}
+
+				to {
+					transform: rotate(55deg);
+				}
+			}
+
+			/* 後ろ足 */
+			@keyframes legBackStory {
+				from {
+					transform: rotate(-10deg);
+				}
+
+				to {
+					transform: rotate(-55deg);
+				}
+			}
+
+			/* メッセージの表示 */
+			@keyframes msgStory {
+				from {
+					opacity: 0;
+				}
+
+				to {
+					opacity: 1;
+				}
+			}
+
+			/* まばたき */
+			@keyframes eyeStory {
+				to {
+					transform: scaleY(0);
+				}
+			}
+
+			/* しっぽ振り */
+			@keyframes tailStory {
+				to {
+					transform: rotate(-80deg);
+				}
+			}
+
+			/* 画像の枠の点滅 */
+			@keyframes nakaStory {
+				to {
+					border-color: #999;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main id="stage">
+			<!-- 文字 -->
+			<div class="title">謹賀新年</div>
+			<div class="msg m1">はっぴーにゅーいやー！</div>
+			<div class="msg m2"> 2027もよろしく！<br>
+				<a href="#" id="anchor">
+					<img src="https://nakashimmer.github.io/greeting/2027/nakashima.jpg" alt="nakashima" id="nakashima">
+				</a>
+			</div>
+			<!-- 羊（書いた順に手前へ重なる） -->
+			<div id="wrap">
+				<!-- 頭 -->
+				<div id="head">
+					<!-- 後ろの毛 -->
+					<div class="wool">
+						<span style="--x:217px;--y:109px;--d:82px"></span>
+						<span style="--x:206px;--y:154px;--d:82px"></span>
+						<span style="--x:176px;--y:190px;--d:82px"></span>
+						<span style="--x:133px;--y:210px;--d:82px"></span>
+						<span style="--x:85px;--y:210px;--d:82px"></span>
+						<span style="--x:42px;--y:190px;--d:82px"></span>
+						<span style="--x:12px;--y:154px;--d:82px"></span>
+						<span style="--x:1px;--y:109px;--d:82px"></span>
+						<span style="--x:12px;--y:64px;--d:82px"></span>
+						<span style="--x:42px;--y:28px;--d:82px"></span>
+						<span style="--x:85px;--y:8px;--d:82px"></span>
+						<span style="--x:133px;--y:8px;--d:82px"></span>
+						<span style="--x:176px;--y:28px;--d:82px"></span>
+						<span style="--x:206px;--y:64px;--d:82px"></span>
+						<span style="--x:50px;--y:50px;--d:200px"></span>
+						<span style="--x:60px;--y:80px;--d:180px"></span>
+					</div>
+					<!-- 耳 -->
+					<div class="ear l"></div>
+					<div class="ear r"></div>
+					<!-- 顔 -->
+					<div class="face">
+						<div class="eye l"></div>
+						<div class="eye r"></div>
+						<div class="cheek l"></div>
+						<div class="cheek r"></div>
+						<div class="nose"></div>
+						<div class="mouth l"></div>
+						<div class="mouth r"></div>
+					</div>
+					<!-- 前髪 -->
+					<div class="wool">
+						<span style="--x:72px;--y:38px;--d:66px"></span>
+						<span style="--x:116px;--y:22px;--d:78px"></span>
+						<span style="--x:165px;--y:38px;--d:66px"></span>
+						<span style="--x:102px;--y:56px;--d:48px"></span>
+						<span style="--x:150px;--y:56px;--d:50px"></span>
+					</div>
+					<!-- 角 -->
+					<div class="horn l"></div>
+					<div class="horn r"></div>
+				</div>
+				<!-- 胴体 -->
+				<div id="body">
+					<div class="wool">
+						<span style="--x:248px;--y:23px;--d:70px"></span>
+						<span style="--x:235px;--y:43px;--d:70px"></span>
+						<span style="--x:200px;--y:59px;--d:70px"></span>
+						<span style="--x:148px;--y:68px;--d:70px"></span>
+						<span style="--x:92px;--y:68px;--d:70px"></span>
+						<span style="--x:40px;--y:59px;--d:70px"></span>
+						<span style="--x:5px;--y:43px;--d:70px"></span>
+						<span style="--x:-8px;--y:23px;--d:70px"></span>
+						<span style="--x:5px;--y:3px;--d:70px"></span>
+						<span style="--x:40px;--y:-13px;--d:70px"></span>
+						<span style="--x:92px;--y:-22px;--d:70px"></span>
+						<span style="--x:148px;--y:-22px;--d:70px"></span>
+						<span style="--x:200px;--y:-13px;--d:70px"></span>
+						<span style="--x:235px;--y:3px;--d:70px"></span>
+						<span style="--x:25px;--y:5px;--d:110px"></span>
+						<span style="--x:95px;--y:0px;--d:120px"></span>
+						<span style="--x:170px;--y:5px;--d:110px"></span>
+					</div>
+				</div>
+				<!-- 足（f：前足、b：後ろ足） -->
+				<div class="leg f1"></div>
+				<div class="leg f2"></div>
+				<div class="leg b1"></div>
+				<div class="leg b2"></div>
+				<!-- しっぽ -->
+				<div id="tail">
+					<div class="wool">
+						<span style="--x:0px;--y:8px;--d:44px"></span>
+						<span style="--x:22px;--y:0px;--d:48px"></span>
+						<span style="--x:36px;--y:18px;--d:40px"></span>
+						<span style="--x:14px;--y:22px;--d:38px"></span>
+					</div>
+				</div>
+			</div>
+		</main>
+		<script>
+			// 画像のリンク先（URLの末尾が「?w」かどうかで切り替え）
+			document.getElementById("anchor").href = location.search === "?w"
+				? "https://www.facebook.com/nakashimashunji"
+				: "https://www.facebook.com/nakashimmer";
+		</script>
+	</body>
+</html>
