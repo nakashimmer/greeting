@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 100 100">
+
+  <g fill="none" stroke-linecap="round">
+
+    <!-- 渦巻きの外側 -->
+    <path
+      d="M80 36C68 8 20 10 16 48C12 84 62 92 66 62C69 42 42 36 39 55"
+      stroke="#b5814f"
+      stroke-width="24"
+    />
+
+    <!-- 渦巻きの内側 -->
+    <path
+      d="M80 36C68 8 20 10 16 48C12 84 62 92 66 62C69 42 42 36 39 55"
+      stroke="#f2c983"
+      stroke-width="18"
+    />
+
+    <!-- 表面の模様 -->
+    <path
+      d="M55 9L53 24M29 19L39 32M9 46L25 49M19 77L31 66M49 87L49 72"
+      stroke="#b5814f"
+      stroke-width="3"
+    />
+
+  </g>
+</svg>
