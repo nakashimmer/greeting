@@ -2,7 +2,6 @@
      viewBox="0 0 100 100">
 
   <g fill="none" stroke-linecap="round">
-
     <!-- 渦巻きの外側 -->
     <path
       d="M80 36C68 8 20 10 16 48C12 84 62 92 66 62C69 42 42 36 39 55"
